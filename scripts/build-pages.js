@@ -19,7 +19,8 @@ seedIfEmpty();
 const ROOT = path.join(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const OUT_DIR = path.join(ROOT, 'dist-pages');
-const BASE = (process.env.PAGES_BASE || '/jerrywonder-blog').replace(/\/+$/, '');
+const rawBase = process.env.PAGES_BASE !== undefined ? process.env.PAGES_BASE : '/jerrywonder-blog';
+const BASE = rawBase === '/' ? '' : rawBase.replace(/\/+$/, '');
 
 function copyDirSync(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
@@ -72,9 +73,11 @@ const injectScript = `<script>window.__STATIC_MODE__=true;window.__STATIC_BASE__
 indexHtml = indexHtml
   .replace('href="/favicon.svg"', `href="${BASE}/favicon.svg"`)
   .replace('href="/styles.css"', `href="${BASE}/styles.css"`)
-  .replace('href="/rss.xml"', `href="${BASE}/rss.xml"`)
+  .replace(/href="\/rss\.xml"/g, `href="${BASE}/rss.xml"`)
   .replace('src="/js/art.js"', `src="${BASE}/js/art.js"`)
   .replace('src="/js/app.js"', `src="${BASE}/js/app.js"`)
+  .replace(/href="\/(newsletter|episodes|protocols|about|studio)"/g, `href="${BASE}/$1"`)
+  .replace(/href="\/"/g, `href="${BASE || '/'}/"`.replace('//', '/'))
   .replace('</head>', `  ${injectScript}\n</head>`);
 
 fs.writeFileSync(path.join(OUT_DIR, 'index.html'), indexHtml, 'utf8');

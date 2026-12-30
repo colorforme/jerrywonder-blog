@@ -1,5 +1,8 @@
 # 杰蕊想知道 · JerryWonder — 心理学影像与个人手记
 
+### 🌐 [👉 点击直达在线网站：https://colorforme.github.io/](https://colorforme.github.io/)
+*(备用子路径直达地址：[https://colorforme.github.io/jerrywonder-blog/](https://colorforme.github.io/jerrywonder-blog/))*
+
 > **出品与运营主体**：成都杰蕊知奇文化科技有限公司 (`Chengdu JerryWonder Cultural Technology Co., Ltd.`)  
 > **架构定位**：Huberman Lab 心理通讯与双栏阅读前后端逻辑 × 黑白点描粒子脑科学新媒体生成艺术
 
