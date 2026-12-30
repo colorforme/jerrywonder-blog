@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node --no-warnings server.js",
     "dev": "node --no-warnings --watch server.js",
-    "build:pages": "node --no-warnings scripts/build-pages.js"
+    "build:pages": "node --no-warnings scripts/build-pages.js",
+    "deploy:pages": "node --no-warnings scripts/deploy-pages.js"
   },
   "engines": {
     "node": ">=22.5.0"
