@@ -1,0 +1,14 @@
+{
+  "name": "jerrywonder-blog",
+  "version": "1.0.0",
+  "description": "杰蕊想知道 · JerryWonder (成都杰蕊知奇文化科技有限公司) — 心理学影像与个人手记全栈博客",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "dev": "node --no-warnings --watch server.js",
+    "build:pages": "node --no-warnings scripts/build-pages.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
