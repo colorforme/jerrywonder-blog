@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>杰蕊想知道 · JerryWonder — 心理学影像与个人手记</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="alternate" type="application/rss+xml" title="杰蕊想知道 JerryWonder RSS" href="/rss.xml" />
+</head>
+<body>
+  <!-- Full-Viewport Interactive TouchDesigner "Trajectory" Caustic Particle Canvas -->
+  <canvas id="globalTrajectoryCanvas" aria-hidden="true"></canvas>
+  <div class="ambient-backdrop"></div>
+  <div class="ambient-grain"></div>
+
+  <!-- Huberman-Style Dismissible Top Announcement Bar -->
+  <div id="announceBar" class="announce-bar" hidden>
+    <div class="announce-inner">
+      <div id="announceLink" class="announce-link">
+        <span class="announce-badge">Digest Vol.1</span>
+        <span id="announceText" class="announce-text"></span>
+        <span style="color:var(--cyan)">→</span>
+      </div>
+      <button id="announceClose" class="announce-close" aria-label="关闭通知">×</button>
+    </div>
+  </div>
+
+  <!-- Gestala Bilingual Navbar + Huberman Utility Cluster -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand-logo" href="/" data-nav="/" aria-label="JerryWonder 杰蕊想知道">
+        <span class="brand-jw-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100" width="24" height="24">
+            <path d="M 15 39 L 31 71 L 43 49 M 57 49 L 69 71 L 85 39"
+                  fill="none" stroke="rgba(205,205,205,0.88)" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 37 16 L 63 16 M 50 16 L 50 73 C 50 85, 36 87, 30 79"
+                  fill="none" stroke="#ffffff" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-words">
+          <span class="brand-en" id="navBrandEn">JerryWonder</span>
+          <span class="brand-zh" id="navBrandZh">杰蕊想知道 · 心理学影像与手记</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-item" href="/" data-nav="/">
+          <span class="en">Home</span>
+          <span class="zh">首页</span>
+        </a>
+        <a class="nav-item" href="/newsletter" data-nav="/newsletter">
+          <span class="en">Newsletter</span>
+          <span class="zh">心理通讯</span>
+        </a>
+        <a class="nav-item" href="/episodes" data-nav="/episodes">
+          <span class="en">Episodes</span>
+          <span class="zh">影像专栏</span>
+        </a>
+        <a class="nav-item" href="/protocols" data-nav="/protocols">
+          <span class="en">Protocols</span>
+          <span class="zh">实践工具</span>
+        </a>
+        <a class="nav-item" href="/about" data-nav="/about">
+          <span class="en">About</span>
+          <span class="zh">关于我</span>
+        </a>
+      </nav>
+
+      <div class="nav-utilities">
+        <!-- Huberman-inspired Circadian Light Guidance Pill -->
+        <div class="circadian-wrap">
+          <button id="circadianBtn" type="button" class="util-pill" title="昼夜节律与阅读光照建议">
+            <span id="circadianIcon">☾</span>
+            <span id="circadianLabel">Night</span>
+          </button>
+          <div id="circadianPopover" class="circadian-popover" hidden></div>
+        </div>
+
+        <!-- Global Search Modal Trigger -->
+        <button id="openSearchBtn" type="button" class="util-pill">
+          <span>⌕ 检索</span>
+          <span class="util-kbd">⌘K</span>
+        </button>
+
+        <!-- Creator CMS Studio -->
+        <a href="/studio" data-nav="/studio" class="util-pill" title="发布手记与视频 / 管理订阅者">
+          <span>✦ 后台</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Dynamic SPA Main View Container -->
+  <main id="appMain" class="container"></main>
+
+  <!-- Gestala Signature Footer + Video Intro Text Logo + Company Identity -->
+  <footer class="site-footer">
+    <div class="container">
+      <h2 class="footer-heading">Get in Touch · 保持连接</h2>
+      <div class="footer-grid">
+        <div>
+          <div class="clock-city">Chengdu · 成都 (UTC+8)</div>
+          <div id="footerClock" class="clock-time">00:00:00</div>
+          <div class="bilingual-block">
+            <div class="en">Feed &amp; Open Protocol</div>
+            <div class="zh">RSS 订阅与开放归档</div>
+            <a href="/rss.xml" target="_blank" rel="noopener">订阅 RSS 2.0 源 ↗</a>
+          </div>
+        </div>
+
+        <div>
+          <div class="bilingual-block">
+            <div class="en">Business &amp; Reader Letters</div>
+            <div class="zh">商务合作与读者来信</div>
+            <a id="footerEmail" href="mailto:hello@jerrywonder.cn">hello@jerrywonder.cn</a>
+          </div>
+          <div class="bilingual-block">
+            <div class="en">Video Channels</div>
+            <div class="zh">全网影像频道 · 杰蕊想知道</div>
+            <div style="display:flex;gap:16px;margin-top:4px">
+              <a id="footerBili" href="https://space.bilibili.com/" target="_blank" rel="noopener">Bilibili 哔哩哔哩 ↗</a>
+              <a id="footerXhs" href="https://www.xiaohongshu.com/" target="_blank" rel="noopener">小红书 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="bilingual-block" style="margin-bottom:14px">
+            <div class="en">Operating Entity · 出品与运营主体</div>
+            <div id="footerCompanyZh" style="color:#ffffff;font-size:14.5px;font-weight:500;margin-top:3px">成都杰蕊知奇文化科技有限公司</div>
+            <div id="footerCompanyEn" class="zh" style="margin-top:1px">Chengdu JerryWonder Cultural Technology Co., Ltd.</div>
+          </div>
+          <div class="ethics-box">
+            <strong style="color:rgba(255,255,255,0.88)">心理伦理与免责声明 · Ethics Notice</strong><br />
+            本站心理学影像与个人手记仅供科普参考与自我觉察，<strong>不构成医疗诊断或心理咨询建议</strong>。危机干预请拨打全国心理援助热线：<strong style="color:var(--cyan)">12356</strong> 或 <strong style="color:var(--cyan)">400-161-9995</strong>。
+          </div>
+        </div>
+      </div>
+
+      <!-- 6s Video Intro Signature Vertical Text Logo (杰 / w o n d e r / 蕊) on Gestala Obsidian Panel -->
+      <div class="wordmark-banner">
+        <div class="intro-text-logo" aria-label="杰蕊想知道 JerryWonder">
+          <span class="intro-kanji">杰</span>
+          <span class="intro-wonder">wonder</span>
+          <span class="intro-kanji">蕊</span>
+        </div>
+      </div>
+
+      <div class="sub-footer">
+        <span id="subFooterLeft">杰蕊想知道 JerryWonder · 成都杰蕊知奇文化科技有限公司</span>
+        <span id="subFooterRight">© 2026 成都杰蕊知奇文化科技有限公司 All Rights Reserved.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Huberman-Style Full-Screen 3-Column Search & Discovery Modal -->
+  <div id="searchModal" class="modal-backdrop" hidden>
+    <div class="search-shell">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <span class="eyebrow">GLOBAL KNOWLEDGE SEARCH · 全局心智检索</span>
+        <button id="closeSearchBtn" type="button" class="util-pill">关闭 ESC</button>
+      </div>
+      <div class="search-input-bar">
+        <span style="color:var(--cyan);font-size:18px">⌕</span>
+        <input id="searchInput" type="text" placeholder="搜索心理学课题、视频、个人手记、NSDR、依恋、工作记忆……" autocomplete="off" />
+      </div>
+      <div id="searchResultsArea"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/js/art.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
