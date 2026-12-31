@@ -1192,35 +1192,43 @@
     const { settings } = state.boot;
     mainEl.innerHTML = `
       <div class="page-stack">
-        <section class="hero-frame" style="grid-template-columns:1.2fr 0.8fr">
-          <div>
-            <span class="eyebrow">JERRYWONDER · 杰蕊想知道 · 关于频道与创作者</span>
-            <h1 class="gradient-h1">${esc(settings.creator_name || '杰蕊 · Jerry')}</h1>
-            <div class="hero-sub-zh">${esc(settings.creator_role || '「杰蕊想知道 · JerryWonder」主理人 / 心理学视频创作者')}</div>
-            <p class="hero-desc">
-              <strong>「杰蕊想知道」（JerryWonder）</strong>是我持续深耕的心理学自媒体频道与个人精神角落。我着迷于两件事的交汇点：一边是<strong>现代认知神经科学与格式塔知觉理论</strong>的精密秩序，另一边是作为一个普通人在深夜剪辑台前、在亲密关系与自我怀疑里经历的<strong>真实褶皱</strong>。
-            </p>
-            <p class="hero-desc" style="margin-top:0">
+        <section class="hero-frame about-hero-grid">
+          <div style="display:flex;flex-direction:column;gap:18px;justify-content:space-between">
+            <div class="about-profile-top">
+              <figure class="about-portrait-frame" title="杰蕊 · Jerry">
+                <img src="${assetUrl('/media/jerry-portrait.jpg')}" alt="${esc(settings.creator_name || '杰蕊 · Jerry')}" loading="eager" />
+              </figure>
+              <div style="min-width:0;flex:1">
+                <span class="eyebrow">JERRYWONDER · 杰蕊想知道 · ABOUT ME</span>
+                <h1 class="gradient-h1" style="margin-top:10px">${esc(settings.creator_name || '杰蕊 · Jerry')}</h1>
+                <div class="hero-sub-zh" style="font-size:17px;margin-top:8px">${esc(settings.creator_role || '「杰蕊想知道 · JerryWonder」主理人 / 心理学视频创作者')}</div>
+                <p class="hero-desc" style="margin:14px 0 0">
+                  <strong>「杰蕊想知道」（JerryWonder）</strong>是我持续深耕的心理学自媒体频道与个人精神角落。我着迷于两件事的交汇点：一边是<strong>现代认知神经科学与格式塔知觉理论</strong>的精密秩序，另一边是作为一个普通人在深夜剪辑台前、在亲密关系与自我怀疑里经历的<strong>真实褶皱</strong>。
+                </p>
+              </div>
+            </div>
+
+            <p class="hero-desc" style="margin:0;padding-top:14px;border-top:1px solid var(--border-subtle)">
               建立这个独立网站，是为了给那些不适合被压缩成短视频快餐的深度心理机制推演、完整的文献索引、以及只写给同频读者的个人感悟，留一个纯粹、沉静且长久生长的空间。
             </p>
           </div>
-          <div class="glass-card" style="padding:24px;display:flex;flex-direction:column;gap:16px">
-            <div class="eyebrow">CHANNEL &amp; BRAND IDENTITY · 品牌标识与出品机构</div>
-            <div style="display:flex;align-items:center;gap:16px;padding:14px;border-radius:12px;background:#020409;border:1px solid var(--border-hairline)">
-              <img src="${assetUrl('/brand/jerrywonder-logo.svg')}" alt="JerryWonder J×W 企业图标" style="width:62px;height:62px;border-radius:12px;flex-shrink:0;border:1px solid rgba(255,255,255,0.12)" />
-              <div style="min-width:0">
-                <div style="font-size:15px;font-weight:500;color:#fff">J×W 穿插脉冲图形标</div>
-                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;line-height:1.5">J 自上而下贯穿对称脉冲 W，兼具手记探针与心智波形双重意象。</div>
-                <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;font-size:12px">
-                  <a href="${assetUrl('/brand/jerrywonder-logo.svg')}" download="jerrywonder-logo-obsidian.svg" style="color:var(--cyan)">↓ 黑曜石版 SVG</a>
-                  <a href="${assetUrl('/brand/jerrywonder-logo-ink.svg')}" download="jerrywonder-logo-trademark-ink.svg" style="color:var(--text-secondary)">↓ 商标黑白墨稿 SVG</a>
-                </div>
+
+          <div class="about-cosmos-col">
+            <figure class="about-cosmos-frame">
+              <img src="${assetUrl('/media/jerry-cosmos.jpg')}" alt="Inner Horizon · 潜意识与心智宇宙" loading="eager" />
+              <figcaption class="about-cosmos-caption">
+                <span>EVENT HORIZON · 内心视界</span>
+                <span style="opacity:0.75">向内探索心智的引力场</span>
+              </figcaption>
+            </figure>
+
+            <div class="glass-card" style="padding:18px 20px;display:flex;flex-direction:column;gap:4px">
+              <div class="eyebrow" style="font-size:10.5px;margin-bottom:2px">CHANNEL &amp; OPERATING ENTITY · 频道与出品主体</div>
+              <div style="font-size:14px;font-weight:500;color:#ffffff">杰蕊想知道 · JerryWonder</div>
+              <div style="font-size:13.5px;color:var(--text-secondary)">${esc(settings.company_name_zh || '成都杰蕊知奇文化科技有限公司')}</div>
+              <div style="font-size:12px;color:var(--text-muted)">
+                ${esc(settings.company_name_en || 'Chengdu JerryWonder Cultural Technology Co., Ltd.')}
               </div>
-            </div>
-            <div style="font-size:14px;color:var(--text-secondary);line-height:1.75">
-              <p>• <strong>自媒体频道</strong>：杰蕊想知道（JerryWonder）</p>
-              <p style="margin-top:6px">• <strong>出品与运营公司</strong>：${esc(settings.company_name_zh || '成都杰蕊知奇文化科技有限公司')}</p>
-              <p style="font-size:12.5px;color:var(--text-muted);margin-top:2px">${esc(settings.company_name_en || 'Chengdu JerryWonder Cultural Technology Co., Ltd.')}</p>
             </div>
           </div>
         </section>
