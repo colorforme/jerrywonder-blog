@@ -138,6 +138,28 @@ function getSettings() {
   return map;
 }
 
+const ALLOWED_SETTING_KEYS = new Set([
+  'creator_email',
+  'bilibili_url',
+  'xiaohongshu_url',
+  'douyin_url',
+  'twitter_url',
+  'wechat_url',
+  'wechat_account',
+  'company_name_zh',
+  'company_name_en',
+  'announcement_text'
+]);
+
+function updateSettings(partial = {}) {
+  const stmt = db.prepare('INSERT OR REPLACE INTO site_settings (key, value) VALUES (?, ?)');
+  for (const [k, rawVal] of Object.entries(partial)) {
+    if (!ALLOWED_SETTING_KEYS.has(k)) continue;
+    stmt.run(k, String(rawVal ?? '').trim().slice(0, 500));
+  }
+  return getSettings();
+}
+
 function getTopicsWithCounts() {
   return db.prepare(`
     SELECT
@@ -454,6 +476,7 @@ module.exports = {
   db,
   estimateReadingMinutes,
   getSettings,
+  updateSettings,
   getTopicsWithCounts,
   getSubscriberCount,
   listPosts,

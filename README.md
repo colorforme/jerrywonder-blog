@@ -38,7 +38,7 @@ npm start
 
 启动后访问：
 - **前台首页**：http://localhost:4321
-- **创作后台**：http://localhost:4321/studio （本地默认口令：`jerry2026`）
+- **创作后台**：http://localhost:4321/studio （本地默认口令：`jerry2027`）
 
 ---
 

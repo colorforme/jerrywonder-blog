@@ -13,12 +13,16 @@ function seedIfEmpty() {
     ['announcement_target', '/protocols'],
     ['creator_name', '杰蕊 · Jerry'],
     ['creator_role', '「杰蕊想知道 · JerryWonder」主理人 / 心理学视频创作者'],
-    ['creator_email', 'hello@jerrywonder.cn'],
+    ['creator_email', 'jerrywonderyou@gmail.com'],
     ['company_name_zh', '成都杰蕊知奇文化科技有限公司'],
     ['company_name_en', 'Chengdu JerryWonder Cultural Technology Co., Ltd.'],
     ['bilibili_url', 'https://space.bilibili.com/'],
     ['xiaohongshu_url', 'https://www.xiaohongshu.com/'],
-    ['admin_key', 'jerry2026']
+    ['douyin_url', 'https://www.douyin.com/'],
+    ['twitter_url', 'https://x.com/'],
+    ['wechat_url', '#wechat'],
+    ['wechat_account', '杰蕊想知道'],
+    ['admin_key', 'jerry2027']
   ];
 
   const insertSetting = db.prepare('INSERT OR REPLACE INTO site_settings (key, value) VALUES (?, ?)');
@@ -54,7 +58,7 @@ function seedIfEmpty() {
         '每天前 90 分钟避免高多巴胺碎片切换，用“视觉窄聚焦 60 秒”启动乙酰胆碱注意回路。'
       ],
       topicSlug: 'attention',
-      publishedAt: '2026-12-22',
+      publishedAt: '2027-01-01',
       featured: 1,
       artMotif: 'acoustic',
       artSeed: 4102,
@@ -238,7 +242,7 @@ function seedIfEmpty() {
         '配套文字协议已收录于《心智通讯 VOL.014》。'
       ],
       topicSlug: 'attention',
-      publishedAt: '2026-12-20',
+      publishedAt: '2027-01-01',
       featured: 1,
       artMotif: 'acoustic',
       artSeed: 9012,
@@ -376,7 +380,7 @@ function seedIfEmpty() {
         '将注意力从“思考概念”切换至“纯感官接触面（背部与床垫的重力感）”。'
       ],
       topicSlug: 'circadian',
-      publishedAt: '2026-12-01',
+      publishedAt: '2027-01-01',
       featured: 1,
       artMotif: 'phase',
       artSeed: 1904,

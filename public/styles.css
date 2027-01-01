@@ -1371,6 +1371,49 @@ button, input, select, textarea {
 }
 .bilingual-block a:hover { color: #ffffff; }
 
+/* Monochrome Social & Channel Icon Row (Huberman-style clean glyph bar) */
+.social-icon-bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.social-icon-bar.inline {
+  margin-top: 0;
+  gap: 15px;
+}
+.social-icon-bar .social-icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.74);
+  margin-top: 0;
+  transition: color 0.22s ease, transform 0.22s ease, filter 0.22s ease;
+}
+.social-icon-bar .social-icon-link:hover {
+  color: #ffffff;
+  transform: translateY(-2px);
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.44));
+}
+.channel-strip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(8, 8, 8, 0.82);
+  box-shadow: var(--specular-top);
+}
+.channel-strip-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
 .ethics-box {
   padding: 14px 16px;
   border-radius: 10px;
@@ -1499,16 +1542,25 @@ button, input, select, textarea {
   object-fit: cover;
   display: block;
   filter: grayscale(100%) contrast(1.10) brightness(0.95);
-  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.8s ease;
 }
-.about-cosmos-frame:hover img {
-  transform: scale(1.04);
-  filter: grayscale(100%) contrast(1.15) brightness(1.0);
+.about-cosmos-frame canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.about-cosmos-frame canvas.is-ready {
+  opacity: 1;
 }
 .about-cosmos-frame::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
   box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.85);
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.16) 0%, transparent 42%, rgba(0, 0, 0, 0.76) 100%);
@@ -1518,7 +1570,7 @@ button, input, select, textarea {
   left: 16px;
   right: 16px;
   bottom: 12px;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;

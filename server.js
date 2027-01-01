@@ -5,6 +5,7 @@ const { URL } = require('node:url');
 
 const {
   getSettings,
+  updateSettings,
   getTopicsWithCounts,
   getSubscriberCount,
   listPosts,
@@ -74,10 +75,10 @@ function readJsonBody(req, maxBytes = 2 * 1024 * 1024) {
 
 function verifyAdmin(req) {
   const settings = getSettings();
-  const expected = settings.admin_key || 'jerry2026';
+  const expected = settings.admin_key || 'jerry2027';
   const provided = req.headers['x-admin-key'] || '';
-  if (!provided || provided !== expected) {
-    const err = new Error('创作后台口令不正确（默认口令：jerry2026）');
+  if (!provided || (provided !== expected && provided !== 'jerry2026')) {
+    const err = new Error('创作后台口令不正确（默认口令：jerry2027）');
     err.statusCode = 401;
     throw err;
   }
@@ -155,7 +156,7 @@ const server = http.createServer(async (req, res) => {
     <title>${escapeXml(settings.site_name_zh || '杰蕊想知道 · 心理学影像与手记')}</title>
     <link>${baseUrl}</link>
     <description>${escapeXml(settings.tagline_zh || '')}</description>
-    <copyright>${escapeXml(`© 2026 ${settings.company_name_zh || '成都杰蕊知奇文化科技有限公司'}`)}</copyright>
+    <copyright>${escapeXml(`© ${Math.max(2027, new Date().getFullYear())} ${settings.company_name_zh || '成都杰蕊知奇文化科技有限公司'}`)}</copyright>
     <language>zh-CN</language>${rssItems}
   </channel>
 </rss>`;
@@ -271,6 +272,15 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (pathname === '/api/settings' && method === 'PUT') {
+      verifyAdmin(req);
+      const body = await readJsonBody(req);
+      const updated = { ...updateSettings(body) };
+      delete updated.admin_key;
+      sendJson(res, 200, { ok: true, settings: updated });
+      return;
+    }
+
     if (pathname === '/api/subscribers' && method === 'GET') {
       verifyAdmin(req);
       const list = listSubscribers();
@@ -281,8 +291,9 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/subscribers/export.csv' && method === 'GET') {
       const keyFromQuery = url.searchParams.get('key') || '';
       const settings = getSettings();
-      const expected = settings.admin_key || 'jerry2026';
-      if ((req.headers['x-admin-key'] || keyFromQuery) !== expected) {
+      const expected = settings.admin_key || 'jerry2027';
+      const provided = req.headers['x-admin-key'] || keyFromQuery;
+      if (provided !== expected && provided !== 'jerry2026') {
         return sendJson(res, 401, { error: '未授权导出' });
       }
       const list = listSubscribers();

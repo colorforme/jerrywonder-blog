@@ -24,6 +24,7 @@
   const state = {
     boot: null,
     heroController: null,
+    cosmosController: null,
     tocObserver: null,
     demoPlayerTimer: null,
     adminKey: localStorage.getItem('gestalt_admin_key') || '',
@@ -165,6 +166,10 @@
       state.heroController.destroy();
       state.heroController = null;
     }
+    if (state.cosmosController) {
+      state.cosmosController.destroy();
+      state.cosmosController = null;
+    }
     if (state.tocObserver) {
       state.tocObserver.disconnect();
       state.tocObserver = null;
@@ -190,6 +195,80 @@
       const motif = cv.getAttribute('data-motif') || 'gestalt_ring';
       const seed = Number(cv.getAttribute('data-seed')) || 1024;
       window.GestaltArt.renderMotifCanvas(cv, motif, seed);
+    });
+  }
+
+  /* ==================== MONOCHROME SOCIAL & VIDEO CHANNEL ICON BAR ==================== */
+  function renderSocialIconBarHtml(settings = {}, extraClass = '') {
+    const bili = esc(settings.bilibili_url || 'https://space.bilibili.com/');
+    const xhs = esc(settings.xiaohongshu_url || 'https://www.xiaohongshu.com/');
+    const douyin = esc(settings.douyin_url || 'https://www.douyin.com/');
+    const twitter = esc(settings.twitter_url || 'https://x.com/');
+    const wxUrl = esc(settings.wechat_url || '#wechat');
+    const wxAccount = esc(settings.wechat_account || '杰蕊想知道');
+
+    return `
+      <div class="social-icon-bar ${extraClass}" aria-label="全网视频与社交频道">
+        <a data-social="bilibili" class="social-icon-link" href="${bili}" target="_blank" rel="noopener" title="Bilibili 哔哩哔哩" aria-label="Bilibili 哔哩哔哩">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+            <path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373z"/>
+          </svg>
+        </a>
+        <a data-social="xiaohongshu" class="social-icon-link" href="${xhs}" target="_blank" rel="noopener" title="小红书 RED" aria-label="小红书">
+          <svg viewBox="0 0 24 24" width="19" height="19">
+            <rect x="1.5" y="2.8" width="21" height="18.4" rx="4.6" fill="currentColor"/>
+            <text x="12" y="14.7" text-anchor="middle" fill="#060606" font-size="6.8" font-weight="900" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" letter-spacing="-0.3">小红书</text>
+          </svg>
+        </a>
+        <a data-social="douyin" class="social-icon-link" href="${douyin}" target="_blank" rel="noopener" title="抖音 Douyin" aria-label="抖音">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+          </svg>
+        </a>
+        <a data-social="twitter" class="social-icon-link" href="${twitter}" target="_blank" rel="noopener" title="推特 X (Twitter)" aria-label="X Twitter">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+        </a>
+        <a data-social="wechat" class="social-icon-link" href="${wxUrl}" title="微信公众号：${wxAccount}" aria-label="微信公众号">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.032zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z"/>
+          </svg>
+        </a>
+      </div>
+    `;
+  }
+
+  function syncSocialLinks(root = document, settings = (state.boot && state.boot.settings) || {}) {
+    const map = {
+      bilibili: settings.bilibili_url || 'https://space.bilibili.com/',
+      xiaohongshu: settings.xiaohongshu_url || 'https://www.xiaohongshu.com/',
+      douyin: settings.douyin_url || 'https://www.douyin.com/',
+      twitter: settings.twitter_url || 'https://x.com/'
+    };
+    Object.entries(map).forEach(([key, url]) => {
+      root.querySelectorAll(`[data-social="${key}"]`).forEach(el => {
+        el.href = url;
+      });
+    });
+
+    const wxUrl = String(settings.wechat_url || '#wechat').trim();
+    const wxName = String(settings.wechat_account || '杰蕊想知道').trim();
+    root.querySelectorAll('[data-social="wechat"]').forEach(el => {
+      el.title = `微信公众号：${wxName}`;
+      if (wxUrl && wxUrl !== '#wechat' && /^https?:\/\//i.test(wxUrl)) {
+        el.href = wxUrl;
+        el.target = '_blank';
+        el.rel = 'noopener';
+        el.onclick = null;
+      } else {
+        el.href = '#wechat';
+        el.removeAttribute('target');
+        el.onclick = e => {
+          e.preventDefault();
+          showToast(`✦ 微信公众号：微信搜索「${wxName}」即可关注`);
+        };
+      }
     });
   }
 
@@ -379,9 +458,13 @@
             <div class="hero-footnote">
               加入 <strong class="js-sub-count" style="color:#fff">${subscriberCount.toLocaleString()}</strong>+ 位心智探索者 · 订阅即免费解锁《杰蕊想知道 · 心智实践手册 Vol. 1》
             </div>
-            <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap">
+            <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;align-items:center">
               <button type="button" class="btn-ghost" data-goto="/episodes">观看影像专栏 ↗</button>
               <button type="button" class="btn-ghost" data-goto="/newsletter">浏览全部手记归档 (${latestNewsletters.length}+)</button>
+              <div class="channel-strip-pill">
+                <span class="channel-strip-label">视频频道</span>
+                ${renderSocialIconBarHtml(settings, 'inline')}
+              </div>
             </div>
           </div>
 
@@ -560,6 +643,7 @@
 
     if (leadEpisode) bindInteractiveTheater(leadEpisode);
     paintAllMotifCanvases(mainEl);
+    syncSocialLinks(mainEl, settings);
     bindSubscribeForms(mainEl);
     bindInternalJumps(mainEl);
   }
@@ -1005,6 +1089,10 @@
                 <button type="button" class="topic-pill ${state.episodeTopic === t.slug ? 'active' : ''}" data-ep-topic="${esc(t.slug)}">${esc(t.nameZh)}</button>
               `).join('')}
             </div>
+            <div class="channel-strip-pill">
+              <span class="channel-strip-label">全网视频频道</span>
+              ${renderSocialIconBarHtml(state.boot.settings, 'inline')}
+            </div>
           </div>
 
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:22px">
@@ -1041,6 +1129,7 @@
     });
 
     paintAllMotifCanvases(mainEl);
+    syncSocialLinks(mainEl, state.boot.settings);
     bindSubscribeForms(mainEl);
     bindInternalJumps(mainEl);
   }
@@ -1214,21 +1303,26 @@
           </div>
 
           <div class="about-cosmos-col">
-            <figure class="about-cosmos-frame">
+            <figure class="about-cosmos-frame" title="移动鼠标感受视界引力透镜与暗海涌动">
               <img src="${assetUrl('/media/jerry-cosmos.jpg')}" alt="Inner Horizon · 潜意识与心智宇宙" loading="eager" />
+              <canvas id="aboutCosmosCanvas" aria-hidden="true"></canvas>
               <figcaption class="about-cosmos-caption">
                 <span>EVENT HORIZON · 内心视界</span>
                 <span style="opacity:0.75">向内探索心智的引力场</span>
               </figcaption>
             </figure>
 
-            <div class="glass-card" style="padding:18px 20px;display:flex;flex-direction:column;gap:4px">
+            <div class="glass-card" style="padding:18px 20px;display:flex;flex-direction:column;gap:5px">
               <div class="eyebrow" style="font-size:10.5px;margin-bottom:2px">CHANNEL &amp; OPERATING ENTITY · 频道与出品主体</div>
-              <div style="font-size:14px;font-weight:500;color:#ffffff">杰蕊想知道 · JerryWonder</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+                <div style="font-size:14px;font-weight:500;color:#ffffff">杰蕊想知道 · JerryWonder</div>
+                <a href="mailto:${esc(settings.creator_email || 'jerrywonderyou@gmail.com')}" style="font-family:var(--font-mono);font-size:12px;color:var(--text-secondary)">${esc(settings.creator_email || 'jerrywonderyou@gmail.com')}</a>
+              </div>
               <div style="font-size:13.5px;color:var(--text-secondary)">${esc(settings.company_name_zh || '成都杰蕊知奇文化科技有限公司')}</div>
               <div style="font-size:12px;color:var(--text-muted)">
                 ${esc(settings.company_name_en || 'Chengdu JerryWonder Cultural Technology Co., Ltd.')}
               </div>
+              ${renderSocialIconBarHtml(settings)}
             </div>
           </div>
         </section>
@@ -1236,6 +1330,14 @@
         ${renderBottomCtaHtml('about_footer')}
       </div>
     `;
+    const cosmosCv = document.getElementById('aboutCosmosCanvas');
+    if (cosmosCv && window.GestaltArt && window.GestaltArt.mountCosmosFlowCanvas) {
+      state.cosmosController = window.GestaltArt.mountCosmosFlowCanvas(
+        cosmosCv,
+        assetUrl('/media/jerry-cosmos.jpg')
+      );
+    }
+    syncSocialLinks(mainEl, settings);
     bindSubscribeForms(mainEl);
   }
 
@@ -1248,10 +1350,10 @@
             <span class="eyebrow">CREATOR STUDIO · 创作后台认证</span>
             <h2 style="font-size:24px;font-weight:400;margin:10px 0 8px">解锁内容发布与订阅管理</h2>
             <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:18px">
-              默认初始口令为 <code style="color:var(--cyan)">jerry2026</code>（可在数据库 site_settings 中修改）。
+              默认初始口令为 <code style="color:var(--cyan)">jerry2027</code>（可在数据库 site_settings 中修改）。
             </p>
             <form id="adminLoginForm" style="display:flex;flex-direction:column;gap:12px">
-              <input id="adminKeyInput" type="password" class="field-input" value="jerry2026" placeholder="输入后台口令" required />
+              <input id="adminKeyInput" type="password" class="field-input" value="jerry2027" placeholder="输入后台口令" required />
               <button type="submit" class="btn-primary">进入创作后台 →</button>
             </form>
           </section>
@@ -1274,11 +1376,18 @@
       return;
     }
 
-    const [postsRes, subRes] = await Promise.all([
-      api('/api/posts?type=all&sort=newest&page=1&pageSize=50'),
-      api('/api/subscribers')
-    ]);
-    const { topics } = state.boot;
+    let postsRes, subRes;
+    try {
+      [postsRes, subRes] = await Promise.all([
+        api('/api/posts?type=all&sort=newest&page=1&pageSize=50'),
+        api('/api/subscribers')
+      ]);
+    } catch (_) {
+      state.adminKey = '';
+      localStorage.removeItem('gestalt_admin_key');
+      return renderStudioView();
+    }
+    const { topics, settings } = state.boot;
 
     mainEl.innerHTML = `
       <div class="page-stack" style="gap:36px">
@@ -1292,6 +1401,43 @@
             <button id="logoutAdminBtn" type="button" class="btn-ghost">锁定后台</button>
           </div>
         </div>
+
+        <!-- Channel URLs & Contact Email Quick Config -->
+        <form id="channelSettingsForm" class="glass-card" style="padding:22px 26px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+            <div>
+              <span class="eyebrow">CHANNELS &amp; CONTACT · 全网视频频道图标跳转链接与真实邮箱</span>
+              <div style="font-size:13px;color:var(--text-muted);margin-top:3px">在此粘贴各平台真实主页 URL 后保存，全站视频频道与页脚图标将立即同步生效</div>
+            </div>
+            <button type="submit" class="btn-ghost" style="height:36px">保存频道与邮箱配置</button>
+          </div>
+          <div class="form-grid">
+            <div class="field-group">
+              <label>联系邮箱 Email</label>
+              <input name="creator_email" type="email" class="field-input" value="${esc(settings.creator_email || 'jerrywonderyou@gmail.com')}" required />
+            </div>
+            <div class="field-group">
+              <label>微信公众号名称（点击图标弹出引导）或公众号主页链接</label>
+              <input name="wechat_account" class="field-input" value="${esc(settings.wechat_account || '杰蕊想知道')}" placeholder="例如：杰蕊想知道" />
+            </div>
+            <div class="field-group">
+              <label>B站主页链接 Bilibili URL</label>
+              <input name="bilibili_url" class="field-input" value="${esc(settings.bilibili_url || 'https://space.bilibili.com/')}" placeholder="https://space.bilibili.com/你的UID" />
+            </div>
+            <div class="field-group">
+              <label>小红书主页链接 Xiaohongshu URL</label>
+              <input name="xiaohongshu_url" class="field-input" value="${esc(settings.xiaohongshu_url || 'https://www.xiaohongshu.com/')}" placeholder="https://www.xiaohongshu.com/user/profile/..." />
+            </div>
+            <div class="field-group">
+              <label>抖音主页链接 Douyin URL</label>
+              <input name="douyin_url" class="field-input" value="${esc(settings.douyin_url || 'https://www.douyin.com/')}" placeholder="https://www.douyin.com/user/..." />
+            </div>
+            <div class="field-group">
+              <label>推特主页链接 X (Twitter) URL</label>
+              <input name="twitter_url" class="field-input" value="${esc(settings.twitter_url || 'https://x.com/')}" placeholder="https://x.com/你的账号" />
+            </div>
+          </div>
+        </form>
 
         <!-- Publish Form -->
         <form id="publishForm" class="glass-card" style="padding:26px">
@@ -1415,6 +1561,42 @@
       localStorage.removeItem('gestalt_admin_key');
       renderStudioView();
     });
+
+    const channelSettingsForm = document.getElementById('channelSettingsForm');
+    if (channelSettingsForm) {
+      channelSettingsForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        const fd = new FormData(channelSettingsForm);
+        const rawWx = String(fd.get('wechat_account') || '杰蕊想知道').trim();
+        const isUrl = /^https?:\/\//i.test(rawWx);
+        try {
+          const res = await api('/api/settings', {
+            method: 'PUT',
+            body: JSON.stringify({
+              creator_email: fd.get('creator_email'),
+              bilibili_url: fd.get('bilibili_url'),
+              xiaohongshu_url: fd.get('xiaohongshu_url'),
+              douyin_url: fd.get('douyin_url'),
+              twitter_url: fd.get('twitter_url'),
+              wechat_account: isUrl ? '杰蕊想知道' : rawWx,
+              wechat_url: isUrl ? rawWx : '#wechat'
+            })
+          });
+          state.boot.settings = res.settings;
+          if (res.settings.creator_email) {
+            const em = document.getElementById('footerEmail');
+            if (em) {
+              em.textContent = res.settings.creator_email;
+              em.href = `mailto:${res.settings.creator_email}`;
+            }
+          }
+          syncSocialLinks(document, res.settings);
+          showToast('✦ 频道链接与联系邮箱已保存并全局生效');
+        } catch (err) {
+          showToast(`⚠ ${err.message}`);
+        }
+      });
+    }
 
     document.getElementById('publishForm').addEventListener('submit', async e => {
       e.preventDefault();
@@ -1758,13 +1940,14 @@
         const navEn = document.getElementById('navBrandEn');
         if (navEn) navEn.textContent = settings.site_name_en;
       }
+      const currentYear = Math.max(2027, new Date().getFullYear());
       if (settings.company_name_zh) {
         const fz = document.getElementById('footerCompanyZh');
         if (fz) fz.textContent = settings.company_name_zh;
         const sl = document.getElementById('subFooterLeft');
         if (sl) sl.textContent = `杰蕊想知道 JerryWonder · ${settings.company_name_zh}`;
         const sr = document.getElementById('subFooterRight');
-        if (sr) sr.textContent = `© 2026 ${settings.company_name_zh} All Rights Reserved.`;
+        if (sr) sr.textContent = `© ${currentYear} ${settings.company_name_zh} All Rights Reserved.`;
       }
       if (settings.company_name_en) {
         const fe = document.getElementById('footerCompanyEn');
@@ -1775,6 +1958,7 @@
         em.textContent = settings.creator_email;
         em.href = `mailto:${settings.creator_email}`;
       }
+      syncSocialLinks(document, settings);
 
       // Announcement banner
       if (settings.announcement_text && localStorage.getItem('gestalt_announce_closed') !== '1') {
