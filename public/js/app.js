@@ -1312,18 +1312,9 @@
               </figcaption>
             </figure>
 
-            <div class="glass-card" style="padding:18px 20px;display:flex;flex-direction:column;gap:5px">
-              <div class="eyebrow" style="font-size:10.5px;margin-bottom:2px">CHANNEL &amp; OPERATING ENTITY · 频道与出品主体</div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-                <div style="font-size:14px;font-weight:500;color:#ffffff">杰蕊想知道 · JerryWonder</div>
-                <a href="mailto:${esc(settings.creator_email || 'jerrywonderyou@gmail.com')}" style="font-family:var(--font-mono);font-size:12px;color:var(--text-secondary)">${esc(settings.creator_email || 'jerrywonderyou@gmail.com')}</a>
-              </div>
-              <div style="font-size:13.5px;color:var(--text-secondary)">${esc(settings.company_name_zh || '成都杰蕊知奇文化科技有限公司')}</div>
-              <div style="font-size:12px;color:var(--text-muted)">
-                ${esc(settings.company_name_en || 'Chengdu JerryWonder Cultural Technology Co., Ltd.')}
-              </div>
-              ${renderSocialIconBarHtml(settings)}
-            </div>
+            <figure class="about-motto-frame">
+              <img src="${assetUrl('/media/jerry-motto.jpg')}" alt="从 好奇 到 理解" loading="eager" />
+            </figure>
           </div>
         </section>
 
@@ -1337,7 +1328,6 @@
         assetUrl('/media/jerry-cosmos.jpg')
       );
     }
-    syncSocialLinks(mainEl, settings);
     bindSubscribeForms(mainEl);
   }
 

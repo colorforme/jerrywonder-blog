@@ -48,8 +48,8 @@ function ghApiJson(endpoint, method = 'GET', payload = null) {
 }
 
 function parseOwnerRepo(repoUrl) {
-  const m = repoUrl.match(/github\.com[:/]([^/]+)\/([^/.]+)(?:\.git)?$/i);
-  return m ? `${m[1]}/${m[2]}` : null;
+  const m = repoUrl.trim().replace(/\.git$/i, '').match(/github\.com[:/]([^/]+\/[^/]+)$/i);
+  return m ? m[1] : null;
 }
 
 function publishViaGhApi(ownerRepo, targetBranch) {

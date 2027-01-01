@@ -1582,6 +1582,44 @@ button, input, select, textarea {
   pointer-events: none;
 }
 
+.about-motto-frame {
+  position: relative;
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 118px;
+  margin: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: var(--specular-top), 0 18px 42px rgba(0, 0, 0, 0.84);
+  transition: border-color 0.45s ease;
+}
+.about-motto-frame:hover {
+  border-color: rgba(255, 255, 255, 0.26);
+}
+.about-motto-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50.7% 48.8%;
+  display: block;
+  filter: grayscale(100%) contrast(1.06);
+  transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.about-motto-frame:hover img {
+  transform: scale(1.025);
+}
+.about-motto-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.88);
+}
+
 /* Toast Notification */
 .toast {
   position: fixed;
@@ -1603,6 +1641,7 @@ button, input, select, textarea {
 @media (max-width: 980px) {
   .nav-links { gap: 16px; }
   .hero-frame, .about-hero-grid { grid-template-columns: 1fr; padding: 26px 22px; }
+  .about-motto-frame { flex: none; aspect-ratio: 3.1 / 1; min-height: 112px; }
   .hero-art-box { height: 320px; }
   .mission-split { grid-template-columns: 1fr; gap: 16px; }
   .carousel-track { grid-auto-columns: calc((100% - 20px) / 2); }
