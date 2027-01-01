@@ -367,7 +367,7 @@
     let hPix32 = null;
 
     // Pre-sample 9,200 cortical neuron stipple agents inside the dual brain hemispheres!
-    const rand = seededRandom(20261230);
+    const rand = seededRandom(20270101);
     const BRAIN_PTS = 9200;
     const bx0 = new Float32Array(BRAIN_PTS);
     const by0 = new Float32Array(BRAIN_PTS);
@@ -806,9 +806,386 @@
     ctx.globalCompositeOperation = 'source-over';
   }
 
+  /* ========================================================================
+     4. ABOUT PAGE FLOWING BLACK-HOLE HORIZON & COSMIC OCEAN SHADER
+        - WebGL1 relativistic accretion-halo flow + perspective ocean wave swells
+        - Protects inner black-hole shadow core & solitary small planet from warp
+        - Interactive mouse Schwarzschild lensing + orbiting silver photon motes
+        - Seamless 2D Canvas wave-scan + photon-stipple fallback if WebGL fails
+     ======================================================================== */
+  function mountCosmosFlowCanvas(canvas, imgSrc) {
+    if (!canvas || !imgSrc) return { destroy() {} };
+
+    let destroyed = false;
+    let rafId = null;
+    const pointer = { x: 0.5, y: 0.5, active: 0, targetActive: 0 };
+
+    const host = canvas.parentElement || canvas;
+    function onMove(e) {
+      const rect = host.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      pointer.x = (e.clientX - rect.left) / rect.width;
+      pointer.y = (e.clientY - rect.top) / rect.height;
+      pointer.targetActive = 1;
+    }
+    function onLeave() {
+      pointer.targetActive = 0;
+    }
+    host.addEventListener('pointermove', onMove, { passive: true });
+    host.addEventListener('pointerleave', onLeave, { passive: true });
+
+    const img = new Image();
+    img.decoding = 'async';
+    img.crossOrigin = 'anonymous';
+
+    let cleanupGl = null;
+
+    function start2DFallback() {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const rand = seededRandom(20270101);
+      const motes = Array.from({ length: 42 }, (_, idx) => ({
+        orbit: idx < 26,
+        r: 0.365 + rand() * 0.25,
+        ang: rand() * Math.PI * 2,
+        speed: (0.22 + rand() * 0.36) * (idx % 2 === 0 ? 1 : -0.7),
+        x: 0.22 + rand() * 0.72,
+        yOff: 0.015 + rand() * 0.16,
+        size: 0.9 + rand() * 1.35,
+        alpha: 0.32 + rand() * 0.55
+      }));
+
+      canvas.classList.add('is-ready');
+      const t0 = performance.now();
+
+      function tick2D(now) {
+        if (destroyed) return;
+        const t = (now - t0) * 0.001;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(2, Math.floor(rect.width * dpr));
+        const h = Math.max(2, Math.floor(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+
+        // Strip wave displacement across lower cosmic sea
+        const strips = 42;
+        const startRow = Math.floor(h * 0.36);
+        const bandH = Math.max(2, Math.ceil((h - startRow) / strips));
+        for (let s = 0; s < strips; s++) {
+          const sy = startRow + s * bandH;
+          if (sy >= h) break;
+          const ny = sy / h;
+          const depth = Math.max(0.02, ny - 0.36);
+          const shift = Math.sin(t * 2.1 + (1.1 / (depth + 0.08)) + s * 0.35) * (1.4 + depth * 9.5) * dpr;
+          const srcY = Math.round((sy / h) * img.naturalHeight);
+          const srcH = Math.max(1, Math.round((bandH / h) * img.naturalHeight));
+          ctx.save();
+          ctx.beginPath();
+          // Clip below tilted ocean plane so solitary planet at (0.638, 0.333) stays untouched
+          ctx.moveTo(0, h * 0.365);
+          ctx.lineTo(w, h * 0.85);
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+          ctx.clip();
+          ctx.drawImage(img, 0, srcY, img.naturalWidth, srcH, shift, sy, w, bandH + 1);
+          ctx.restore();
+        }
+
+        // Flowing photon motes along accretion ring & wave crests
+        const aspect = w / h;
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < motes.length; i++) {
+          const m = motes[i];
+          let px, py;
+          if (m.orbit) {
+            const a = m.ang + t * m.speed;
+            px = (0.092 + (Math.cos(a) * m.r) / aspect) * w;
+            py = (0.358 + Math.sin(a) * m.r) * h;
+          } else {
+            const fx = (m.x + t * 0.042 * (0.5 + (i % 4) * 0.2)) % 0.96;
+            const hy = 0.365 + 0.485 * fx;
+            px = fx * w;
+            py = (hy + m.yOff + Math.sin(t * 2.2 + fx * 16.0) * 0.012) * h;
+          }
+          if (px >= 0 && px <= w && py >= 0 && py <= h) {
+            const pulse = 0.55 + 0.45 * Math.sin(t * 3.1 + i * 1.7);
+            ctx.fillStyle = `rgba(255, 255, 255, ${(m.alpha * pulse).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, m.size * dpr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        rafId = requestAnimationFrame(tick2D);
+      }
+
+      rafId = requestAnimationFrame(tick2D);
+    }
+
+    function startWebGL() {
+      const gl = canvas.getContext('webgl', { alpha: false, antialias: false, premultipliedAlpha: false })
+        || canvas.getContext('experimental-webgl');
+      if (!gl) {
+        start2DFallback();
+        return;
+      }
+
+      const vsSource = `
+        attribute vec2 a_pos;
+        varying vec2 v_uv;
+        void main() {
+          v_uv = vec2(a_pos.x * 0.5 + 0.5, 0.5 - a_pos.y * 0.5);
+          gl_Position = vec4(a_pos, 0.0, 1.0);
+        }
+      `;
+
+      const fsSource = `
+        precision highp float;
+        varying vec2 v_uv;
+        uniform sampler2D u_tex;
+        uniform float u_time;
+        uniform vec2 u_res;
+        uniform vec2 u_imgRes;
+        uniform vec3 u_mouse;
+
+        vec2 coverUv(vec2 uv, float cAsp, float iAsp) {
+          vec2 s = vec2(1.0);
+          if (cAsp > iAsp) {
+            s.y = iAsp / cAsp;
+          } else {
+            s.x = cAsp / iAsp;
+          }
+          return (uv - 0.5) * s + 0.5;
+        }
+
+        void main() {
+          float cAsp = u_res.x / max(u_res.y, 1.0);
+          float iAsp = u_imgRes.x / max(u_imgRes.y, 1.0);
+          vec2 uv = coverUv(v_uv, cAsp, iAsp);
+
+          // 1. Protect solitary small planet near (0.638, 0.333) so it stays crisp & still
+          vec2 dpPlanet = vec2((uv.x - 0.638) * iAsp, uv.y - 0.333);
+          float planetSafe = smoothstep(0.034, 0.092, length(dpPlanet));
+
+          // 2. Black-hole shadow center & polar coordinates in physical aspect space
+          vec2 bhCenter = vec2(0.092, 0.358);
+          vec2 dpBh = vec2((uv.x - bhCenter.x) * iAsp, uv.y - bhCenter.y);
+          float rBh = length(dpBh);
+          float angBh = atan(dpBh.y, dpBh.x);
+
+          // Keep inner event-horizon shadow disk (r < 0.34) undistorted & deep obsidian
+          float coreMask = smoothstep(0.332, 0.398, rBh);
+
+          // 3. Relativistic Accretion Ring Swirl & Azimuthal Light Streamers
+          float haloBand = coreMask * (1.0 - smoothstep(0.54, 1.04, rBh)) * planetSafe;
+          vec2 tang = vec2(-dpBh.y, dpBh.x) / max(rBh, 0.001);
+          vec2 radDir = dpBh / max(rBh, 0.001);
+
+          float swirl1 = sin(angBh * 5.0 - u_time * 1.75 + rBh * 16.0);
+          float swirl2 = cos(angBh * 9.0 - u_time * 2.55 - rBh * 22.0);
+          float swirlMix = swirl1 * 0.64 + swirl2 * 0.36;
+
+          vec2 haloDisp = (
+            tang * (0.0155 * swirlMix + 0.0075 * sin(u_time * 1.05 + rBh * 11.0)) +
+            radDir * (0.0052 * sin(angBh * 4.0 - u_time * 1.90))
+          ) * haloBand;
+          haloDisp.x /= iAsp;
+
+          // 4. Tilted Cosmic Ocean Rolling Swells & Perspective Travelling Waves
+          float horizon = 0.365 + 0.485 * uv.x;
+          float seaDepth = uv.y - horizon;
+          float seaMask = smoothstep(-0.022, 0.078, seaDepth) * planetSafe;
+          float uSea = uv.x * 0.898 + uv.y * 0.440;
+          float pDepth = max(0.020, seaDepth + 0.036);
+
+          float swell1 = sin(uSea * 21.0 - 1.18 / pDepth - u_time * 2.15);
+          float swell2 = sin(uSea * 38.0 + 0.82 / pDepth - u_time * 2.95 + swell1 * 0.68);
+          float swell3 = cos(uSea * 12.0 - pDepth * 15.0 - u_time * 1.45);
+
+          float waveAmp = (0.0045 + 0.0175 * clamp(seaDepth * 1.85, 0.0, 1.0)) * seaMask;
+          vec2 seaDisp = vec2(
+            (swell1 * 0.56 + swell2 * 0.32) * waveAmp * 0.88,
+            (swell2 * 0.46 + swell3 * 0.46) * waveAmp * 0.64
+          );
+
+          // 5. Interactive Cursor Schwarzschild Gravitational Lensing
+          vec2 mouseUv = coverUv(u_mouse.xy, cAsp, iAsp);
+          vec2 dm = vec2((uv.x - mouseUv.x) * iAsp, uv.y - mouseUv.y);
+          float rm = length(dm);
+          float lensStrength = u_mouse.z * planetSafe * coreMask * exp(-rm * rm * 20.0);
+          vec2 lensTang = vec2(-dm.y, dm.x) / max(rm, 0.012);
+          vec2 lensDisp = (
+            (dm / max(rm, 0.018)) * (-0.016 * sin(rm * 26.0 - u_time * 3.8)) +
+            lensTang * 0.014
+          ) * lensStrength;
+          lensDisp.x /= iAsp;
+
+          vec2 sampleUv = clamp(uv + haloDisp + seaDisp + lensDisp, vec2(0.002), vec2(0.998));
+          vec3 texCol = texture2D(u_tex, sampleUv).rgb;
+          float lum = dot(texCol, vec3(0.299, 0.587, 0.114));
+
+          // Silver-gelatin S-curve contrast matching website monochrome aesthetic
+          lum = clamp((lum - 0.5) * 1.09 + 0.49, 0.0, 1.0);
+
+          // Flowing relativistic photon caustics along bright accretion filaments
+          float filament = sin(angBh * 11.0 - u_time * 2.75 + rBh * 28.0) * 0.5 + 0.5;
+          float photonShimmer = pow(filament, 2.1) * haloBand * smoothstep(0.24, 0.86, lum) * 0.17;
+
+          // Travelling silver specular glints on rolling ocean crests
+          float crest = pow(max(0.0, swell1 * 0.62 + swell2 * 0.38), 2.8);
+          float seaGlint = crest * seaMask * smoothstep(0.09, 0.72, lum) * 0.15;
+
+          // 6. 24 Orbiting & Skimming Silver Photon Stipple Motes
+          float sparks = 0.0;
+          for (int i = 0; i < 24; i++) {
+            float fi = float(i);
+            float h1 = fract(sin(fi * 12.9898 + 4.1414) * 43758.5453);
+            float h2 = fract(sin(fi * 78.2330 + 1.7171) * 29432.1357);
+            vec2 mPos;
+            if (i < 15) {
+              float orbR = 0.372 + h1 * 0.255;
+              float dir = (mod(fi, 2.0) < 0.5) ? 1.0 : -0.72;
+              float orbA = h2 * 6.283185 + u_time * (0.24 + h1 * 0.34) * dir;
+              mPos = vec2(bhCenter.x + (cos(orbA) * orbR) / iAsp, bhCenter.y + sin(orbA) * orbR);
+            } else {
+              float fx = fract(h1 + u_time * (0.032 + h2 * 0.035));
+              float hy = 0.365 + 0.485 * fx;
+              mPos = vec2(fx, hy + 0.015 + h2 * 0.15 + sin(u_time * 2.1 + fx * 15.0) * 0.010);
+            }
+            vec2 dSpark = vec2((uv.x - mPos.x) * iAsp, uv.y - mPos.y);
+            float d2 = dot(dSpark, dSpark);
+            float twinkle = 0.55 + 0.45 * sin(u_time * (2.4 + h1 * 2.2) + fi * 1.9);
+            sparks += exp(-d2 * 42000.0) * twinkle * 0.55 * planetSafe;
+          }
+
+          float finalLum = clamp(lum + photonShimmer + seaGlint + sparks, 0.0, 1.0);
+          gl_FragColor = vec4(vec3(finalLum), 1.0);
+        }
+      `;
+
+      function compileShader(type, src) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          gl.deleteShader(sh);
+          return null;
+        }
+        return sh;
+      }
+
+      const vs = compileShader(gl.VERTEX_SHADER, vsSource);
+      const fs = compileShader(gl.FRAGMENT_SHADER, fsSource);
+      if (!vs || !fs) {
+        start2DFallback();
+        return;
+      }
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        start2DFallback();
+        return;
+      }
+
+      gl.useProgram(prog);
+
+      const quadBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+        gl.STATIC_DRAW
+      );
+
+      const aPos = gl.getAttribLocation(prog, 'a_pos');
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      // Critical NPOT (736x414) WebGL1 texture settings
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+
+      const uTime = gl.getUniformLocation(prog, 'u_time');
+      const uRes = gl.getUniformLocation(prog, 'u_res');
+      const uImgRes = gl.getUniformLocation(prog, 'u_imgRes');
+      const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+      const uTex = gl.getUniformLocation(prog, 'u_tex');
+
+      gl.uniform1i(uTex, 0);
+      gl.uniform2f(uImgRes, img.naturalWidth || 736, img.naturalHeight || 414);
+
+      cleanupGl = () => {
+        gl.deleteTexture(tex);
+        gl.deleteBuffer(quadBuf);
+        gl.deleteProgram(prog);
+        gl.deleteShader(vs);
+        gl.deleteShader(fs);
+      };
+
+      canvas.classList.add('is-ready');
+      const t0 = performance.now();
+
+      function tickGl(now) {
+        if (destroyed) return;
+        const t = (now - t0) * 0.001;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(2, Math.floor(rect.width * dpr));
+        const h = Math.max(2, Math.floor(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+          gl.viewport(0, 0, w, h);
+        }
+
+        pointer.active += (pointer.targetActive - pointer.active) * 0.08;
+
+        gl.uniform1f(uTime, t);
+        gl.uniform2f(uRes, w, h);
+        gl.uniform3f(uMouse, pointer.x, pointer.y, pointer.active);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+        rafId = requestAnimationFrame(tickGl);
+      }
+
+      rafId = requestAnimationFrame(tickGl);
+    }
+
+    img.onload = () => {
+      if (!destroyed) startWebGL();
+    };
+    img.src = imgSrc;
+
+    return {
+      destroy() {
+        destroyed = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        host.removeEventListener('pointermove', onMove);
+        host.removeEventListener('pointerleave', onLeave);
+        if (cleanupGl) cleanupGl();
+      }
+    };
+  }
+
   window.GestaltArt = {
     mountGlobalTrajectoryField,
     mountHeroSculpture,
-    renderMotifCanvas
+    renderMotifCanvas,
+    mountCosmosFlowCanvas
   };
 })();
